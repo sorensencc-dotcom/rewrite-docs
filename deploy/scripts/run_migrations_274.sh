@@ -8,7 +8,7 @@ DB_HOST=${DB_HOST:-postgres}
 DB_PORT=${DB_PORT:-5432}
 DB_NAME=${DB_NAME:-cic_lineage}
 DB_USER=${DB_USER:-cic}
-DB_PASSWORD=${DB_PASSWORD:-cic_dev_pass}
+DB_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD}
 
 MIGRATION_FILE="$(dirname "$0")/../../../cic/budget_ledger/migrations/274_budget_ledger_v2.sql"
 
