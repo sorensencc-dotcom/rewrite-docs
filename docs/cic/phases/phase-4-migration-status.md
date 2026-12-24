@@ -70,7 +70,7 @@ tags:
 **Port:** 5433 (mapped from 5432 inside container)  
 **Database:** cic_lineage  
 **User:** cic  
-**Password:** cic_dev_pass (dev/test only; use secrets in production)
+**Password:** set `POSTGRES_PASSWORD` in `.env`
 
 ---
 

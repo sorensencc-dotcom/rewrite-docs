@@ -4,17 +4,11 @@ const crypto = require('crypto');
 class LineageRegistry {
   constructor() {
     this.port = parseInt(process.env.PORT || '3102', 10);
-    this.dbHost = process.env.DB_HOST || 'localhost';
-    this.dbPort = parseInt(process.env.DB_PORT || '5432', 10);
-    this.dbName = process.env.DB_NAME || 'cic_lineage';
-    this.dbUser = process.env.DB_USER || 'cic';
-    this.dbPassword = process.env.DB_PASSWORD || 'cic_dev_pass';
     this.artifacts = new Map(); // in-memory fallback
   }
 
   initialize() {
     console.log(`[LineageRegistry] Initializing on port ${this.port}`);
-    console.log(`[LineageRegistry] PostgreSQL: ${this.dbHost}:${this.dbPort}/${this.dbName}`);
     this.initializeDatabase();
   }
 

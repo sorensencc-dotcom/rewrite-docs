@@ -14,7 +14,6 @@ ENV DB_HOST=postgres
 ENV DB_PORT=5432
 ENV DB_NAME=cic_lineage
 ENV DB_USER=cic
-ENV DB_PASSWORD=cic_dev_pass
 
 EXPOSE 3102
 
