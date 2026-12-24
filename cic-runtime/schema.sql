@@ -4,6 +4,8 @@
 -- Run once against the cic_agents database:
 --   psql -h localhost -p 5434 -U postgres -d cic_agents -f schema.sql
 
+\c cic_agents
+
 CREATE TABLE IF NOT EXISTS agent_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   agent_id text NOT NULL,

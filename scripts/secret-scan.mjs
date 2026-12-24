@@ -12,6 +12,8 @@ const ALLOWLIST = [
   /* add repo-specific known-safe patterns here, each with a comment explaining why */
   // Shell variable reference in deploy/scripts/run_migrations_274.sh, not a literal value.
   /^password=(["'])\$DB_PASSWORD\1$/,
+  // docker-compose.yml builds this URL from an environment variable.
+  /^:\/\/cic:\$\{POSTGRES_PASSWORD\}@postgres:5432$/,
 ];
 
 function stagedFiles() {

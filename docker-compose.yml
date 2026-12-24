@@ -454,11 +454,7 @@ services:
       - NODE_ENV=production
       - LOG_LEVEL=info
       - PORT=3118
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=cic_agents
-      - DB_USER=postgres
-      - DB_PASSWORD=postgres
+      - DATABASE_URL=postgresql://cic:${POSTGRES_PASSWORD}@postgres:5432/cic_agents
     ports:
       - "3118:3118"
     depends_on:
