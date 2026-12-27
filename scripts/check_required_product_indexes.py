@@ -14,12 +14,14 @@ next midnight Eastern fails. Bumping last_reviewed is the attestation
 that someone looked again. This script does not read the page prose and
 does not decide whether the writeup actually changed.
 
-The product repos are public. Requests go to the GitHub REST API with no
-Authorization header, even if GITHUB_TOKEN or GH_TOKEN is set. A token
-minted for the rewrite-docs workflow is scoped to that repository.
-contents: read on this repo is not permission to read the others, and
-sending that token makes GitHub answer 404 for a repo the token cannot
-see. No extra secret is required while these repos stay public.
+Requests go to the GitHub REST API with no Authorization header unless
+PRODUCT_INDEX_GITHUB_TOKEN is set. Never read GITHUB_TOKEN or GH_TOKEN:
+a token minted for the rewrite-docs workflow is scoped to that single
+repository (`contents: read` on rewrite-docs is not permission to read
+other repos, and sending that token makes GitHub answer 404 for repos
+the token cannot see). Public product repos work unauthenticated;
+private product repos (e.g. TRM, toolforge, charlie-deep-research)
+require a cross-repo read token in PRODUCT_INDEX_GITHUB_TOKEN.
 
 MkDocs loads this file as a hook (on_config), so `mkdocs build --strict`
 fails closed. The docs workflow runs the same check.
@@ -140,13 +142,15 @@ def _parse_reviewed(value) -> date | None:
     return None
 
 
-def github_json(url: str) -> dict:
-    """GET a public GitHub URL. Never sends an Authorization header."""
+def github_json(url: str, token: str | None = None) -> dict:
+    """GET a GitHub API URL, sending Authorization only when token is set."""
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, headers=headers)
     delay = 2.0
     last_error = f"no response from {url}"
@@ -177,18 +181,33 @@ def github_json(url: str) -> dict:
     raise RuntimeError(last_error)
 
 
-def tip_commit(repo: str) -> tuple[str, str, datetime, str]:
-    meta = github_json(f"{API}/repos/{repo}")
-    if meta.get("private") is True:
+def _read_token(token: str | None = None) -> str | None:
+    raw = token if token is not None else os.environ.get("PRODUCT_INDEX_GITHUB_TOKEN")
+    cleaned = (raw or "").strip()
+    return cleaned or None
+
+
+def tip_commit(repo: str, token: str | None = None) -> tuple[str, str, datetime, str]:
+    auth = _read_token(token)
+    try:
+        meta = github_json(f"{API}/repos/{repo}", token=auth)
+    except RuntimeError as exc:
+        if not auth and str(exc).startswith("HTTP 404 "):
+            raise RuntimeError(
+                f"{repo}: HTTP 404 without a token (private or missing; "
+                "set PRODUCT_INDEX_GITHUB_TOKEN with read access for private repos)"
+            ) from exc
+        raise
+    if meta.get("private") is True and not auth:
         raise RuntimeError(
-            f"{repo} is private; this check only reads public repos and does not use a token"
+            f"{repo} is private; set PRODUCT_INDEX_GITHUB_TOKEN with read access to check private repos"
         )
     branch = str(meta.get("default_branch") or "")
     if not branch:
         raise RuntimeError(f"{repo}: GitHub did not return default_branch")
     # Keep slashes so a default branch like "codex/weekly-retro-reporting" stays a path.
     ref = urllib.parse.quote(branch, safe="/")
-    commit = github_json(f"{API}/repos/{repo}/commits/{ref}")
+    commit = github_json(f"{API}/repos/{repo}/commits/{ref}", token=auth)
     sha = str(commit.get("sha") or "")
     commit_obj = commit.get("commit") or {}
     author_raw = (commit_obj.get("author") or {}).get("date")
