@@ -32,14 +32,20 @@ checks (page exists on disk, page in nav, valid dates and repo names) always
 run for every product. --touched-since <git-ref> freshness-checks only the
 products whose index page or list entry changed since <git-ref>; it exists
 for PR builds (e.g. --touched-since origin/main) so a PR that re-reviews one
-product is not failed by other products' staleness. Push builds check
-everything.
+product is not failed by other products' staleness.
 
 When run in GitHub Actions on a pull_request event (GITHUB_EVENT_NAME ==
 "pull_request" with GITHUB_BASE_REF set), the script scopes itself
 automatically to the PR-touched products, fetching the base ref when it is
-not present locally. Explicit --only / --touched-since /
-PRODUCT_INDEX_CHECK_ONLY take precedence over the automatic scope.
+not present locally. On a push event with PRODUCT_INDEX_PUSH_BEFORE set to
+the pushed range's "before" commit (github.event.before), it scopes itself
+the same way to the products that push touched, so a merge to main is not
+failed by other product repos moving on. When that commit is missing, all
+zeros (new branch) or unreadable, the push build checks everything.
+Scheduled and manual runs always check everything; that full run is the
+standing reminder that product repos have moved past last_reviewed.
+Explicit --only / --touched-since / PRODUCT_INDEX_CHECK_ONLY take
+precedence over the automatic scope.
 """
 
 from __future__ import annotations
@@ -65,6 +71,7 @@ LIST_REL = Path("docs/meta/required-product-indexes.yml")
 MKDOCS_REL = Path("mkdocs.yml")
 REVIEW_TZ_NAME = "America/New_York"
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+SHA_RE = re.compile(r"[0-9a-f]{40}")
 API = "https://api.github.com"
 USER_AGENT = "rewrite-docs-product-index-check"
 
@@ -284,6 +291,17 @@ def _ensure_ref(root: Path, ref: str) -> None:
     """
     if _blob_at(root, ref, LIST_REL.as_posix()) is not None:
         return
+    if SHA_RE.fullmatch(ref):
+        try:
+            subprocess.run(
+                ["git", "fetch", "origin", ref, "--depth=1"],
+                cwd=root,
+                capture_output=True,
+                timeout=120,
+            )
+        except Exception:
+            pass
+        return
     remote, _, branch = ref.partition("/")
     if not remote or not branch:
         return
@@ -458,6 +476,25 @@ def on_config(config):
     return config
 
 
+def _auto_touched_since(env) -> str | None:
+    """Git ref to scope freshness to in CI, or None to check everything.
+
+    pull_request: origin/<base branch>. push: the pushed range's "before"
+    commit from PRODUCT_INDEX_PUSH_BEFORE, unless missing or all zeros.
+    Every other event (schedule, workflow_dispatch, local runs) checks
+    every product.
+    """
+    event = env.get("GITHUB_EVENT_NAME")
+    if event == "pull_request":
+        base_ref = env.get("GITHUB_BASE_REF")
+        return f"origin/{base_ref}" if base_ref else None
+    if event == "push":
+        before = (env.get("PRODUCT_INDEX_PUSH_BEFORE") or "").strip().lower()
+        if SHA_RE.fullmatch(before) and set(before) != {"0"}:
+            return before
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Fail when a required product index page is missing or stale."
@@ -486,12 +523,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     touched_since = args.touched_since
     if only is None and touched_since is None:
-        # Automatic scope on pull-request CI runs: freshness-check only the
-        # products this PR touches. Push builds check every product.
-        if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
-            base_ref = os.environ.get("GITHUB_BASE_REF")
-            if base_ref:
-                touched_since = f"origin/{base_ref}"
+        touched_since = _auto_touched_since(os.environ)
     if only is None and touched_since:
         _ensure_ref(root, touched_since)
         only = _touched_products(

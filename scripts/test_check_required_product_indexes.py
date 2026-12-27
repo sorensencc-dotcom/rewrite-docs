@@ -95,5 +95,29 @@ class ProductIndexAuthTests(unittest.TestCase):
         self.assertIn("PRODUCT_INDEX_GITHUB_TOKEN", str(ctx.exception))
 
 
+class AutoScopeTests(unittest.TestCase):
+    SHA = "395f27b" + "0" * 32 + "1"
+
+    def test_pull_request_scopes_to_base_branch(self):
+        env = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "main"}
+        self.assertEqual(checker._auto_touched_since(env), "origin/main")
+
+    def test_push_scopes_to_before_commit(self):
+        env = {"GITHUB_EVENT_NAME": "push", "PRODUCT_INDEX_PUSH_BEFORE": self.SHA}
+        self.assertEqual(checker._auto_touched_since(env), self.SHA)
+
+    def test_push_without_usable_before_checks_everything(self):
+        for before in ("", "0" * 40, "not-a-sha"):
+            env = {"GITHUB_EVENT_NAME": "push", "PRODUCT_INDEX_PUSH_BEFORE": before}
+            self.assertIsNone(checker._auto_touched_since(env), before)
+
+    def test_schedule_and_manual_runs_check_everything(self):
+        for event in ("schedule", "workflow_dispatch", None):
+            env = {"PRODUCT_INDEX_PUSH_BEFORE": self.SHA}
+            if event:
+                env["GITHUB_EVENT_NAME"] = event
+            self.assertIsNone(checker._auto_touched_since(env), event)
+
+
 if __name__ == "__main__":
     unittest.main()

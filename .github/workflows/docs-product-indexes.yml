@@ -4,6 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly full freshness check: the standing reminder to re-review product
+  # indexes whose repos have moved on. Push and PR builds only check the
+  # products they touch.
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,4 +37,6 @@ jobs:
           GITHUB_TOKEN: ""
           GH_TOKEN: ""
           PRODUCT_INDEX_GITHUB_TOKEN: ${{ secrets.PRODUCT_INDEX_READ_TOKEN }}
+          # On push, scope freshness to the products this push touched.
+          PRODUCT_INDEX_PUSH_BEFORE: ${{ github.event.before }}
         run: python scripts/check_required_product_indexes.py
