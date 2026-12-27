@@ -22,14 +22,13 @@ jobs:
       - name: Install YAML parser and zone data
         run: python -m pip install pyyaml==6.0.3 tzdata==2026.4
 
-      # The checker calls api.github.com with no Authorization header.
-      # These product repos are public, so that is enough. This job's
-      # GITHUB_TOKEN is scoped to rewrite-docs: contents: read does not
-      # grant read on the other repos, and sending the token makes GitHub
-      # answer 404 for a repo the token cannot see. Do not add a secret.
-      # Clear the token for this step so a later edit cannot pass it by accident.
+      # Clear GITHUB_TOKEN and GH_TOKEN: the workflow's default token is scoped
+      # only to rewrite-docs and gets 404 on other repos. Public product repos
+      # work unauthenticated; private product repos (TRM, toolforge,
+      # charlie-deep-research) require secrets.PRODUCT_INDEX_READ_TOKEN.
       - name: Check required product indexes
         env:
           GITHUB_TOKEN: ""
           GH_TOKEN: ""
+          PRODUCT_INDEX_GITHUB_TOKEN: ${{ secrets.PRODUCT_INDEX_READ_TOKEN }}
         run: python scripts/check_required_product_indexes.py
