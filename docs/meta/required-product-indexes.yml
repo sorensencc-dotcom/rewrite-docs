@@ -11,44 +11,44 @@ products:
     title: Helix
     index: products/helix/index.md
     repo: sorensencc-dotcom/helix
-    last_reviewed: 2026-10-04
+    last_reviewed: 2026-12-27
   - id: iron-ledger
     title: Iron Ledger
     index: products/iron-ledger/index.md
     repo: sorensencc-dotcom/ironledger
-    last_reviewed: 2026-10-05
+    last_reviewed: 2026-12-27
   - id: sigil
     title: Sigil
     index: products/sigil/index.md
     repo: sorensencc-dotcom/sigil
-    last_reviewed: 2026-10-05
+    last_reviewed: 2026-12-27
   - id: icf
     title: Iron Command Forge (ICF)
     index: products/icf/index.md
     repo: sorensencc-dotcom/icf
-    last_reviewed: 2026-10-05
+    last_reviewed: 2026-12-27
   - id: trm
     title: Topic Research Module (TRM)
     index: products/trm/index.md
     repo: sorensencc-dotcom/TRM
-    last_reviewed: 2026-10-04
+    last_reviewed: 2026-12-27
   - id: toolforge
     title: Toolforge
     index: products/toolforge/index.md
     repo: sorensencc-dotcom/toolforge
-    last_reviewed: 2026-10-05
+    last_reviewed: 2026-12-27
   - id: toolforge-marketplace
     title: Toolforge Marketplace
     index: products/toolforge-marketplace/index.md
     repo: sorensencc-dotcom/toolforge-marketplace
-    last_reviewed: 2026-10-05
+    last_reviewed: 2026-12-27
   - id: charlie-deep-research
     title: CIC Deep Research Toolkit
     index: products/charlie-deep-research.md
     repo: sorensencc-dotcom/charlie-deep-research
-    last_reviewed: 2026-09-30
+    last_reviewed: 2026-12-27
   - id: rewrite-mcp
     title: rewrite-mcp
     index: products/rewrite-mcp.md
     repo: sorensencc-dotcom/rewrite-mcp
-    last_reviewed: 2026-10-05
+    last_reviewed: 2026-12-27
