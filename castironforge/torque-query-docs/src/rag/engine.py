@@ -7,10 +7,22 @@ from src.rag.rerank_semantic import init_reranker, rerank_semantic
 from src.rag.rerank_tags import tag_aware_rerank
 from src.rag.context import pack_context
 
+DEFAULT_LLM_CONTEXT_WINDOW = 8192
+
 def init_runtime(cfg):
     import os
     ollama_host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-    Settings.llm = Ollama(model=cfg["models"]["llm"], base_url=ollama_host, request_timeout=300.0)
+    # An explicit context_window stops llama-index-llms-ollama from asking the
+    # Ollama server for the model's context length (client.show) the first
+    # time llm.metadata is read, which happens while the query engine is
+    # built. Without it, startup needs a reachable Ollama and /health never
+    # turns healthy when Ollama is down (as in CI).
+    Settings.llm = Ollama(
+        model=cfg["models"]["llm"],
+        base_url=ollama_host,
+        request_timeout=300.0,
+        context_window=int(cfg["models"].get("llm_context_window", DEFAULT_LLM_CONTEXT_WINDOW)),
+    )
     Settings.embed_model = OllamaEmbedding(model_name=cfg["models"]["embedding"], base_url=ollama_host, request_timeout=300.0)
     init_reranker(cfg["models"]["reranker"])
 

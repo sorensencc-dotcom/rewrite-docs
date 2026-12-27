@@ -1,5 +1,8 @@
 models:
   llm: "llama3.2:1b"
+  # Context window sent to Ollama as num_ctx. Set explicitly so startup does
+  # not need Ollama to look it up. Raise it if prompts outgrow it.
+  llm_context_window: 8192
   embedding: "nomic-embed-text"
   reranker: "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
