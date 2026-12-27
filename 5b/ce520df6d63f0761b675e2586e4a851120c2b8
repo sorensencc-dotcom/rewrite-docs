@@ -1,0 +1,18 @@
+.github/workflows/docs-product-indexes.yml
+  h_5c172e9b435f5a 25-28,33
+scripts/check_required_product_indexes.py
+  h_5c172e9b435f5a 17-24,145-146,152-153,184-201,203,210
+scripts/test_check_required_product_indexes.py
+  h_5c172e9b435f5a 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5bce520df6d63f0761b675e2586e4a851120c2b8",
+  "prompts": {},
+  "humans": {
+    "h_5c172e9b435f5a": {
+      "author": "Chris Sorensen <sorensencc@gmail.com>"
+    }
+  }
+}
