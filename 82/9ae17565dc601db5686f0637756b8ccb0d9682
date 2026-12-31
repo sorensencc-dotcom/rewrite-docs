@@ -1,0 +1,14 @@
+docs/meta/required-product-indexes.yml
+  h_5c172e9b435f5a 24,29,34,39,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "829ae17565dc601db5686f0637756b8ccb0d9682",
+  "prompts": {},
+  "humans": {
+    "h_5c172e9b435f5a": {
+      "author": "Chris Sorensen <sorensencc@gmail.com>"
+    }
+  }
+}
