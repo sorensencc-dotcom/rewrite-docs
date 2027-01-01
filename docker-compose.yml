@@ -443,32 +443,32 @@ services:
   #     retries: 3
   #     start_period: 15s
 
-  # Phase 27: CIC Agent Runtime (Agent Deployment + Execution Platform)
-  cic-runtime:
-    build:
-      context: .
-      dockerfile: cic-runtime/Dockerfile
-    container_name: cic-runtime
-    restart: unless-stopped
-    environment:
-      - NODE_ENV=production
-      - LOG_LEVEL=info
-      - PORT=3118
-      - DATABASE_URL=postgresql://cic:${POSTGRES_PASSWORD}@postgres:5432/cic_agents
-    ports:
-      - "3118:3118"
-    depends_on:
-      - postgres
-      - vault
-      - torquequery
-    networks:
-      - cic-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3118/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
+  # Phase 27: CIC Agent Runtime (disabled: cic-agent/ is not present in this repo)
+  # cic-runtime:
+  #   build:
+  #     context: .
+  #     dockerfile: cic-runtime/Dockerfile
+  #   container_name: cic-runtime
+  #   restart: unless-stopped
+  #   environment:
+  #     - NODE_ENV=production
+  #     - LOG_LEVEL=info
+  #     - PORT=3118
+  #     - DATABASE_URL=postgresql://cic:${POSTGRES_PASSWORD}@postgres:5432/cic_agents
+  #   ports:
+  #     - "3118:3118"
+  #   depends_on:
+  #     - postgres
+  #     - vault
+  #     - torquequery
+  #   networks:
+  #     - cic-network
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:3118/health"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 15s
 
   # Phase 2.5: Autonomy API Server (Autonomy + Config System)
   cic-ingestion:
@@ -520,7 +520,7 @@ services:
       - HARVESTER_V2_URL=http://harvester-v2:3115
       - PLANNING_CONSOLE_URL=http://planning-console:3000
       # - APERTURE_URL=http://aperture:3117
-      - CIC_RUNTIME_URL=http://cic-runtime:3118
+      # - CIC_RUNTIME_URL=http://cic-runtime:3118
     ports:
       - "3100:3100"
     depends_on:
@@ -531,7 +531,7 @@ services:
       - planning-engine
       - harvester-v2
       # - aperture
-      - cic-runtime
+      # - cic-runtime
     networks:
       - cic-network
     healthcheck:
