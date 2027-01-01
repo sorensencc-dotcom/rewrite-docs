@@ -1,0 +1,14 @@
+scripts/verify-topology-docs.js
+  h_5c172e9b435f5a 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c19d934358c8432c51d75d88a868a0d193669ebe",
+  "prompts": {},
+  "humans": {
+    "h_5c172e9b435f5a": {
+      "author": "Chris Sorensen <sorensencc@gmail.com>"
+    }
+  }
+}
